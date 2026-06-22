@@ -1,0 +1,30 @@
+# Python environment
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# User runtime data (created on first run) — keep private
+config/settings.json
+config/sessions/
+
+# Large model files and audio samples
+*.gguf
+*.wav
+
+# PyInstaller build output
+build/
+dist/
+*.spec
+
+# Early experiment scripts (not part of the app)
+test_chat.py
+voice_assistant.py
+voice_assistant_voice.py
+voice_input.py
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

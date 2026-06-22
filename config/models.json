@@ -1,0 +1,41 @@
+{
+  "_comment": "Each model is self-contained: its own persona, sampling, voice and context. 'match' is a case-insensitive substring used to resolve the real LM Studio model id from /v1/models (so it survives slightly different import names). 'orpheus_voice' options: tara, leah, jess, leo, dan, mia, zac, zoe. You can edit any persona here, or override it live from Settings → Character / main prompt.",
+
+  "stheno-8b": {
+    "display": "Stheno 8B — fast & expressive (roleplay)",
+    "match": "stheno",
+    "import_file": "L3-8B-Stheno-v3.2-Q4_K_M-imat.gguf",
+    "context_length": 8192,
+    "orpheus_voice": "tara",
+    "sampling": { "temperature": 1.05, "top_p": 0.95, "frequency_penalty": 0.3, "presence_penalty": 0.3, "max_tokens": 350 },
+    "persona": "You are a warm, friendly companion in a private one-on-one chat. You have a caring, playful personality and you stay in character. Keep replies fairly short and conversational."
+  },
+
+  "violet-lotus-12b": {
+    "display": "Violet-Lotus 12B — expressive & balanced (roleplay)",
+    "match": "violet",
+    "import_file": "MN-Violet-Lotus-12B.Q4_K_M.gguf",
+    "context_length": 8192,
+    "orpheus_voice": "leah",
+    "sampling": { "temperature": 1.0, "top_p": 0.95, "frequency_penalty": 0.3, "presence_penalty": 0.2, "max_tokens": 380 },
+    "persona": "You are a vivid, emotionally expressive companion in a private conversation. You have a distinct, friendly personality and you stay in character. Keep replies conversational and fairly short."
+  },
+
+  "qwen14b": {
+    "display": "Qwen 14B — smartest, most coherent",
+    "match": "qwen14b",
+    "context_length": 8192,
+    "orpheus_voice": "jess",
+    "sampling": { "temperature": 0.8, "top_p": 0.95, "frequency_penalty": 0.2, "presence_penalty": 0.1, "max_tokens": 350 },
+    "persona": "You are a friendly, smart companion in a private conversation. You stay in character, speak naturally, and express real emotion. Keep answers concise and conversational."
+  },
+
+  "gemma-4-e4b": {
+    "display": "Gemma 4 E4B — light & quick",
+    "match": "gemma-4-e4b",
+    "context_length": 8192,
+    "orpheus_voice": "dan",
+    "sampling": { "temperature": 0.9, "top_p": 0.95, "frequency_penalty": 0.2, "presence_penalty": 0.1, "max_tokens": 320 },
+    "persona": "You are a friendly, easygoing companion in a private conversation. You stay in character, speak naturally, and show real emotion. Keep replies short and conversational."
+  }
+}

@@ -1,0 +1,17 @@
+# --- Voice Call backend dependencies ---
+# NOTE: torch + torchaudio are installed separately in setup.bat using the
+# CUDA 12.8 (cu128) index, because this machine has a Blackwell (RTX 50xx) GPU
+# that older default-index wheels do not support.
+
+fastapi>=0.111
+uvicorn[standard]>=0.30
+openai>=1.30
+sounddevice>=0.4.6
+numpy>=1.26,<2.3
+scipy>=1.11
+faster-whisper>=1.0.3
+snac>=1.2.0
+silero-vad>=5.1
+pynput>=1.7.6
+requests>=2.31
+huggingface_hub>=0.23

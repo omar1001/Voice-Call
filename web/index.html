@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Voice Call — local AI</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div id="app">
+    <header>
+      <div class="brand">🎙️ Voice&nbsp;Call <span class="sub">local</span></div>
+      <div class="header-right">
+        <button id="open-history" class="ghost small">🕘 Chats</button>
+        <button id="quit" class="ghost small danger">⏻ Quit</button>
+        <div id="health" class="health">connecting…</div>
+      </div>
+    </header>
+
+    <!-- ===== Readiness strip: what's running / what to do ===== -->
+    <div id="readiness" class="readiness"></div>
+
+    <!-- ===== Model picker ===== -->
+    <section id="picker" class="screen">
+      <h1>Who do you want to talk to?</h1>
+      <p class="lede">Pick a brain. Each one has its own personality, voice and settings.</p>
+      <div id="model-cards" class="cards"></div>
+      <p id="loaded-line" class="loaded-line"></p>
+      <p id="picker-hint" class="hint"></p>
+    </section>
+
+    <!-- ===== Call screen ===== -->
+    <section id="call" class="screen hidden">
+      <div id="call-status" class="call-status hidden"></div>
+      <div class="call-top">
+        <div id="model-name" class="model-name"></div>
+        <div id="orb" class="orb" data-state="idle">
+          <div class="orb-core"></div>
+          <span id="state-label">idle</span>
+        </div>
+        <div class="meter" title="microphone level"><div id="meter-fill"></div></div>
+        <div id="now-talking" class="now-talking"></div>
+      </div>
+
+      <div class="controls">
+        <div class="mode-switch" id="mode-switch">
+          <button class="seg active" data-mode="ptt">Push&#8209;to&#8209;talk · F9</button>
+          <button class="seg" data-mode="auto">Hands&#8209;free</button>
+        </div>
+        <button id="talk" class="talk">Hold to talk</button>
+        <p id="mode-hint" class="hint"></p>
+        <div class="control-row">
+          <button id="interrupt" class="ghost danger">Interrupt</button>
+          <button id="regenerate" class="ghost">↻ Regenerate</button>
+          <button id="mute-voice" class="ghost">🔊 Voice on</button>
+        </div>
+      </div>
+
+      <div id="transcript" class="transcript"></div>
+
+      <div class="composer">
+        <input id="text-input" type="text" autocomplete="off"
+               placeholder="…or just type here and press Enter (works anytime — no mic needed)" />
+        <button id="send-text" class="primary small">Send</button>
+      </div>
+
+      <div class="call-actions">
+        <button id="open-settings" class="ghost">⚙ Settings</button>
+        <button id="change-model" class="ghost">↩ Change model</button>
+        <button id="stop-model" class="ghost danger">⏹ Stop &amp; unload</button>
+      </div>
+    </section>
+
+    <!-- ===== Settings drawer ===== -->
+    <aside id="settings" class="drawer hidden">
+      <div class="drawer-head">
+        <h2>Settings</h2>
+        <button id="close-settings" class="ghost">✕</button>
+      </div>
+      <div class="drawer-body">
+        <label>Orpheus voice
+          <select id="set-voice"></select>
+        </label>
+
+        <fieldset>
+          <legend>Language &amp; voice engine (needs Change&nbsp;model to apply)</legend>
+          <label>I will speak in
+            <select id="set-stt-lang">
+              <option value="">Auto-detect</option>
+              <option value="en">English</option>
+              <option value="ar">Arabic</option>
+            </select>
+          </label>
+          <label>AI voice engine
+            <select id="set-tts-engine">
+              <option value="orpheus">Orpheus — English, most emotional</option>
+              <option value="mms">Multilingual — Arabic &amp; more (built-in)</option>
+            </select>
+          </label>
+          <label>AI voice language (multilingual engine)
+            <select id="set-tts-lang">
+              <option value="ar">Arabic</option>
+              <option value="en">English</option>
+              <option value="fr">French</option>
+              <option value="de">German</option>
+              <option value="es">Spanish</option>
+              <option value="tr">Turkish</option>
+              <option value="hi">Hindi</option>
+              <option value="ur">Urdu</option>
+              <option value="fa">Persian</option>
+              <option value="ru">Russian</option>
+            </select>
+          </label>
+          <p id="xtts-note" class="help"></p>
+        </fieldset>
+
+        <fieldset>
+          <legend>Auto / hands-free detection</legend>
+          <label>Sensitivity (speech threshold) <output id="out-th"></output>
+            <input type="range" id="set-th" min="0.1" max="0.9" step="0.05" />
+          </label>
+          <label>Min speech to trigger (ms)
+            <input type="number" id="set-minspeech" min="50" max="2000" step="50" />
+          </label>
+          <label>Silence to end your turn (ms)
+            <input type="number" id="set-minsilence" min="200" max="3000" step="50" />
+          </label>
+          <label>Speech needed to interrupt the AI (ms)
+            <input type="number" id="set-barge" min="100" max="2000" step="50" />
+          </label>
+        </fieldset>
+
+        <label>Push-to-talk key
+          <input type="text" id="set-hotkey" maxlength="10" placeholder="f9" />
+        </label>
+
+        <fieldset>
+          <legend>Speech-to-text (needs Change&nbsp;model to apply)</legend>
+          <label>Whisper model
+            <select id="set-stt-size">
+              <option>tiny</option><option>base</option><option>small</option>
+              <option>medium</option><option>large-v3</option>
+            </select>
+          </label>
+          <label>Device
+            <select id="set-stt-device"><option value="cpu">CPU</option><option value="cuda">GPU (CUDA)</option></select>
+          </label>
+          <p class="help">CPU is the default because your GPU's 16&nbsp;GB is already
+          shared by the chat model + the Orpheus voice. The “base” model on CPU keeps up
+          with normal speech and frees that VRAM. Pick <b>GPU</b> + a bigger model (small/medium)
+          only with a light chat model — if the GPU build can't run it, it falls back to CPU automatically.</p>
+        </fieldset>
+
+        <fieldset>
+          <legend>Audio devices (needs Change&nbsp;model to apply)</legend>
+          <label>Microphone <select id="set-input"></select></label>
+          <label>Speakers <select id="set-output"></select></label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Character / main prompt</legend>
+          <p class="help">This is the rule/guideline the model follows — who it is and how
+          it behaves. Edit it and Save to change the character. (Speech vs. text formatting
+          is handled automatically, so just describe the personality here.)</p>
+          <textarea id="set-persona" rows="6"></textarea>
+          <button id="reset-persona" class="ghost small">Use this model's default</button>
+        </fieldset>
+
+        <button id="save-settings" class="primary">Save settings</button>
+      </div>
+    </aside>
+
+    <!-- ===== Chats / history drawer ===== -->
+    <aside id="history" class="drawer hidden">
+      <div class="drawer-head">
+        <h2>Chats</h2>
+        <button id="close-history" class="ghost">✕</button>
+      </div>
+      <div class="drawer-body">
+        <button id="new-chat" class="primary">＋ New chat with current model</button>
+        <p class="help">Each model you start begins a new saved chat. Open an old one to
+        continue it — its model and history come right back.</p>
+        <div id="session-list" class="session-list"></div>
+      </div>
+    </aside>
+
+    <!-- ===== Stopped overlay (after Quit) ===== -->
+    <div id="stopped" class="stopped hidden">
+      <div class="stopped-box">
+        <div class="stopped-icon">⏻</div>
+        <h2>Voice Call stopped</h2>
+        <p>Everything has been shut down and the models were unloaded from your GPU.</p>
+        <p class="help">You can close this tab. To start again, double-click
+        <b>start_voice_call.bat</b>.</p>
+      </div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
